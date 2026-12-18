@@ -243,8 +243,11 @@ var CES = (function () {
         else
             delete t.assign[s.id];
     } }
-    function apply(state, a) { let t = clone(state); assert(a && typeof a.type === 'string', 'Invalid action'); if (a.type === 'setup') {
-        setup(t, a);
+    function apply(state, a) { let t = clone(state); assert(a && typeof a.type === 'string', 'Invalid action'); if (a.type === 'memberAdd') {
+        assert(typeof a.name==='string'&&a.name.trim()&&a.name.trim().length<=60,'กรอกชื่อสมาชิก');
+        let members=t.memberList||String(t.members||'').split(', ').filter(Boolean);let name=a.name.trim();if(!members.includes(name)){assert(members.length<20,'สูงสุด 20 คน');members.push(name);}t.memberList=members;t.members=members.join(', ');return t;
+    } if (a.type === 'setup') {
+        a=Object.assign({},a,{members:[...new Set([...(t.memberList||[]),...(Array.isArray(a.members)?a.members:[])])]});setup(t, a);
         return t;
     } assert(t.started && t.day <= 7, 'เกมยังไม่เริ่มหรือจบแล้ว'); let wheel = [4, 6].includes(t.day) && !t.events[t.day]; if (a.type === 'spin') {
         spin(t);
@@ -266,6 +269,9 @@ var CES = (function () {
             break;
         case 'auto':
             autoPlan(t);
+            break;
+        case 'resetAssignments':
+            t.assign={};
             break;
         case 'default':
             assert(t.day >= 1, 'ยังเปลี่ยนไม่ได้');
