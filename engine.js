@@ -14,11 +14,11 @@ var CES = (function () {
     function readyTES(t,id){const ev=t.events[t.day]||{};return t.staff.some(s=>s.skills.includes('TES')&&t.assign[s.id]===id&&!sick(t,s)&&!training(t,s)&&!(ev.id==='blackout'&&(ev.target===id||'RC-'+ev.target===id))&&dist(s,byId(id))/(ev.id==='traffic'?56:80)<H);}
     const pluginReady=(t,id,k)=>k==='ot'||readyTES(t,k==='repair'?'RC-'+id:id);
     const label = id => id === 'TRANSIT' ? 'ระหว่างทาง' : byId(id) ? byId(id).province + ' · ' + byId(id).name : String(id);
-    const DAY = [null, ['SETUP', 'Build your network', 'ตั้งชื่อทีม เลือก 10 Sub-regions ครบ 6 ภูมิภาค; เริ่มจัด HQ 10 คนได้ทันที; RG เข้าวันที่ 4'], ['PEOPLE + PROCESS', 'Deploy & connect', 'ลากคนลง Site, เลือก Process Add-on / OT, ลงทุน Training หรือเปิดพื้นที่'], ['TECHNOLOGY', 'Digital advantage', 'ใช้เงินต้นวันลงทุนเครื่องมือ; วางแผนและปรับคนต่อได้'], ['CHALLENGE', 'Surprise wheel', 'RG เข้าพื้นที่แล้ว; หมุนวงล้อก่อนจัดแผนวันนี้'], ['OPERATIONS', 'Maintain the network', 'ติดตามงานค้าง จัดคนและลงทุนตามความจำเป็น'], ['CHALLENGE', 'Surprise wheel', 'หมุนวงล้อก่อนจัดแผนวันนี้'], ['FINALE', 'Deliver the outcome', 'ปิดงานให้มากที่สุดและรักษาเงินสด']];
-    const H = 9, ADMIN = 3, BASE = 1200, MULTI = 1600, TRAIN = 45000, OPEN = 30000, START = 50000, KM = 5, PRICE = { MED: 950, LAB: 1400, EHS: 1800, TES: 2400 }, DAILY = [0, 180, 200, 220, 500, 520, 480, 520];
+    const DAY = [null, ['SETUP', 'Build your network', 'ตั้งชื่อทีม เลือก 10 Sub-regions ครบ 6 ภูมิภาค; เริ่มจัด HQ 10 คนได้ทันที; RG เข้าวันที่ 4'], ['PEOPLE + PROCESS', 'Deploy & connect', 'ลากคนลง Site, เลือก Process Add-on / OT, ลงทุน Training หรือเปิดพื้นที่'], ['TECHNOLOGY', 'Digital advantage', 'ใช้เงินต้นวันลงทุนเครื่องมือ; วางแผนและปรับคนต่อได้'], ['REGIONAL', 'Activate regional team', 'RG เข้าพื้นที่แล้ว; จัดคนใกล้ Site ลดค่าเดินทาง'], ['OPERATIONS', 'Maintain the network', 'ติดตามงานค้าง จัดคนและลงทุนตามความจำเป็น'], ['CHALLENGE', 'Surprise wheel', 'หมุนวงล้อก่อนจัดแผนวันนี้'], ['FINALE', 'Deliver the outcome', 'ปิดงานให้มากที่สุดและรักษาเงินสด']];
+    const H = 9, ADMIN = 3, BASE = 1200, MULTI = 1600, TRAIN = 45000, OPEN = 30000, START = 50000, KM = 5, PRICE = { MED: 1000, LAB: 1000, EHS: 1000, TES: 1000 }, DAILY = [0, 80, 100, 100, 160, 160, 160, 160];
     const MODELS = { standard: { name: 'Separate Visits', fee: 0, desc: 'ค่าเดินทางปกติ 5 บาท/กม. ไม่มี boost' }, grid: { name: 'One Time Grid', fee: 800, desc: '+15% อัตราทำงาน เมื่อมี ≥2 Skill ใน Site หรือมีแผนบริการ Site ใกล้ ≤100 กม.' }, hub: { name: 'Regional Hub', fee: 1200, desc: 'ลดค่าเดินทาง 15% เมื่ออยู่ภูมิภาคเดียวกันและ ≤200 กม.' }, repair: { name: 'NSP + Repair Center', fee: 1500, desc: 'เปิดศูนย์ซ่อมประจำพื้นที่ รับส่งงานเสียจาก HQ; TES ซ่อมเร็วขึ้น 20%' } };
-    const TOOLS = [{ id: 'smartplus', name: 'Nsmartplus', cost: 220000, desc: 'เพิ่มอัตราทำงาน +15% ทุก Skill' }, { id: 'schedule', name: 'Smart Scheduling', cost: 140000, desc: 'ลด Admin 1 ชม./คน/วัน' }, { id: 'billing', name: 'AI Billing', cost: 320000, desc: 'ลด Admin 2 ชม./คน/วัน' }, { id: 'ev', name: 'Car Booking / EV Cost', cost: 180000, desc: 'ลดค่าเดินทาง 20%' }, { id: 'cert', name: 'Ncertificate Digital Report', cost: 480000, desc: 'ลด Admin 3 ชม./คน/วัน' }, { id: 'mobile', name: 'N Mobile', cost: 100000, desc: 'ลดค่าเดินทางในภูมิภาคเดียวกัน 10%' }];
-    const EVENTS = [{ id: 'sick', name: 'Staff sick', desc: 'HQ 2 คน (MED-HQ 1 และ LAB-HQ 1) ลาป่วย 1 วัน ยังจ่ายค่าแรง' }, { id: 'repair', name: 'Equipment breakdown', desc: 'เพิ่มงานซ่อม TES 20 เครื่อง ส่งกลับ HQ หรือศูนย์ NSP + Repair Center' }, { id: 'blackout', name: 'Power outage', desc: 'Site ที่มีงานค้างมากที่สุดปิดทำงานวันนี้; ไม่เสียงาน แต่เสียเวลา' }, { id: 'urgent', name: 'Urgent customer', desc: 'เพิ่ม MED 30 + LAB 30 เครื่อง ต้องส่งวันนี้' }, { id: 'traffic', name: 'Travel disruption', desc: 'ความเร็วเดินทางลด 30% วันนี้' }, { id: 'extension', name: 'Customer reschedule', desc: 'ขยาย Deadline ของใบงานที่ครบกำหนดวันนี้ 1 วัน (ไม่เกิน Day 7)' }, { id: 'surge', name: 'Extra workload', desc: 'เพิ่ม EHS 30 + TES 30 เครื่อง ครบกำหนดวันถัดไป' }];
+    const TOOLS = [{ id: 'smartplus', name: 'Nsmartplus', cost: 70000, desc: 'เพิ่มอัตราทำงาน +15% ทุก Skill' }, { id: 'schedule', name: 'Smart Scheduling', cost: 45000, desc: 'ลด Admin 1 ชม./คน/วัน' }, { id: 'billing', name: 'AI Billing', cost: 95000, desc: 'ลด Admin 2 ชม./คน/วัน' }, { id: 'ev', name: 'Car Booking / EV Cost', cost: 65000, desc: 'ลดค่าเดินทาง 20%' }, { id: 'cert', name: 'Ncertificate Digital Report', cost: 130000, desc: 'ลด Admin 3 ชม./คน/วัน' }, { id: 'mobile', name: 'N Mobile', cost: 35000, desc: 'ลดค่าเดินทางในภูมิภาคเดียวกัน 10%' }];
+    const EVENTS = [{ id: 'sick', name: 'Staff sick', desc: 'HQ 2 คน (MED-HQ 1 และ LAB-HQ 1) ลาป่วย 1 วัน ยังจ่ายค่าแรง' }, { id: 'repair', name: 'Equipment breakdown', desc: 'เพิ่มงานซ่อม TES 10 เครื่อง ส่งกลับ HQ หรือศูนย์ NSP + Repair Center' }, { id: 'blackout', name: 'Power outage', desc: 'Site ที่มีงานค้างมากที่สุดปิดทำงานวันนี้; ไม่เสียงาน แต่เสียเวลา' }, { id: 'urgent', name: 'Urgent customer', desc: 'เพิ่ม MED 10 + LAB 10 เครื่อง ต้องส่งวันนี้' }, { id: 'traffic', name: 'Travel disruption', desc: 'ความเร็วเดินทางลด 30% วันนี้' }, { id: 'extension', name: 'Deadline shortened', desc: 'งานค้างใน Site เป้าหมายต้องส่งภายในวันนี้' }, { id: 'surge', name: 'Extra workload', desc: 'เพิ่ม EHS 10 + TES 10 เครื่อง ครบกำหนดวันถัดไป' }];
     const clone = x => JSON.parse(JSON.stringify(x)), sum = (a, f) => a.reduce((n, v) => n + f(v), 0), clamp = (n, a, b) => Math.max(a, Math.min(b, n)), wage = s => s.skills.length > 1 ? MULTI : BASE, capacity = s => s.skills.length > 1 ? 30 : 20;
     function hash(s) { let h = 2166136261; for (const c of String(s)) {
         h ^= c.charCodeAt(0);
@@ -39,11 +39,19 @@ var CES = (function () {
     function addJob(t, site, skill, qty, due, extra = {}) { var _a; if (qty <= 0)
         return; let id = 'D' + t.day + '-' + String(t.jobs.length + 1).padStart(3, '0'); t.jobs.push(Object.assign({ id, site, origin: site, skill, qty, done: 0, day: t.day, due, price: PRICE[skill], branch: 1 + hash(id) % Math.max(1, ((_a = byId(site)) === null || _a === void 0 ? void 0 : _a.branches) || 1) }, extra)); }
     function release(t) {
-        const rng=random(t.seed+'-demand-'+t.day+'-'+t.active.join(',')), ids=t.active.slice();
-        // Day 1–3: 2 skills per site; Day 4–7: 3 skills. Backlog may add more.
-        const plan={}; ids.forEach((id,i)=>{let a=i%4;plan[id]=[SK[a],SK[(a+1)%4]];if(t.day>=4)plan[id].push(SK[(a+2)%4]);});
-        for(const k of SK){const eligible=ids.filter(id=>plan[id].includes(k));const quantities=distribute(DAILY[t.day]/4,eligible,rng);eligible.forEach((id,i)=>addJob(t,id,k,quantities[i],Math.min(7,t.day+(hash(t.seed+t.day+k+i)%3===0?0:1))));}
+        // Identical demand and price per skill across teams; local allocation varies by chosen network.
+        const ids=t.active.slice(), rng=random(t.seed+'-demand-'+t.day), near=ids.slice().sort((a,b)=>dist(HQ,byId(a))-dist(HQ,byId(b))||a.localeCompare(b));
+        const urgent= t.day===1?near.slice(0,2):[ids[(t.day-2)%ids.length],ids[(t.day+2)%ids.length]];
+        const per=DAILY[t.day]/4;
+        for(let i=0;i<4;i++){let k=SK[i],left=per;let core=t.day<=3?near.slice(0,Math.min(3,near.length)):ids.filter(id=>t.staff.some(st=>st.type==='RG'&&st.home===id&&st.skills.includes(k)));
+            if(!core.length)core=near.slice(0,3);
+            // Small work orders: at least half of new units are placed at accessible core sites.
+            let quota=Math.ceil(per*(t.day<=3?.75:.70)),n=0;while(quota>0){let q=Math.min(5,quota),id=core[(i+n+(t.day-1))%core.length];addJob(t,id,k,q,Math.min(7,t.day+(urgent.includes(id)?0:2)));quota-=q;left-=q;n++;}
+            n=0;while(left>0){let q=Math.min(5,left),id=ids[(i*3+n+t.day-1)%ids.length];addJob(t,id,k,q,Math.min(7,t.day+(urgent.includes(id)?0:2)));left-=q;n++;}
+        }
     }
+    // Rank actual overdue/due-today outstanding sites; highlight only two priorities.
+    function urgentSites(t,r){return Object.values(r.buckets).filter(b=>b.late>0).sort((a,b)=>b.late-a.late||a.id.localeCompare(b.id)).slice(0,2).map(b=>b.id);}
     const has = (t, id) => t.tools.includes(id);
     const sick = (t, s) => { var _a; return ((_a = t.events[t.day]) === null || _a === void 0 ? void 0 : _a.id) === 'sick' && ['H1', 'H4'].includes(s.id); };
     const training = (t, s) => t.training.some(x => x.id === s.id);
@@ -52,14 +60,14 @@ var CES = (function () {
     const isOpen = (t, id) => t.active.includes(id) || id === 'RC' || repairSites(t).includes(id);
     const match = (t, s, id) => openAt(t, id).some(j => s.skills.includes(j.skill)) || (s.skills.includes('TES') && (id.startsWith('RC-') && repairSites(t).includes(id) || t.active.includes(id) && plugins(t,id).some(k=>k==='grid'||k==='hub')));
     function eventFor(t) { return EVENTS[Math.floor(random(t.seed + '-wheel-' + t.day)() * EVENTS.length)]; }
-    function spin(t) { assert([4, 6].includes(t.day) && !t.events[t.day], 'วันนี้ไม่มีวงล้อหรือหมุนแล้ว'); let e = eventFor(t), target = [...t.active].sort((a, b) => sum(openAt(t, b), j => j.qty - j.done) - sum(openAt(t, a), j => j.qty - j.done) || a.localeCompare(b))[0]; t.events[t.day] = { id: e.id, target }; if (e.id === 'repair') {
-        addJob(t, 'RC', 'TES', 20, Math.min(7, t.day + 1), { origin: target, repair: true, shipDay: t.day, shipCost: Math.round(dist(byId(target), REPAIR) * KM) });
+    function spin(t) { assert(t.day===6 && !t.events[t.day], 'วันนี้ไม่มีวงล้อหรือหมุนแล้ว'); let e = eventFor(t), target = [...t.active].sort((a, b) => sum(openAt(t, b), j => j.qty - j.done) - sum(openAt(t, a), j => j.qty - j.done) || a.localeCompare(b))[0]; t.events[t.day] = { id: e.id, target }; if (e.id === 'repair') {
+        addJob(t, 'RC', 'TES', 10, Math.min(7, t.day + 1), { origin: target, repair: true, shipDay: t.day, shipCost: Math.round(dist(byId(target), REPAIR) * KM) });
     } if (e.id === 'urgent' || e.id === 'surge') {
         let ks = e.id === 'urgent' ? ['MED', 'LAB'] : ['EHS', 'TES'];
-        ks.forEach(k => addJob(t, target, k, 30, Math.min(7, t.day + (e.id === 'urgent' ? 0 : 1))));
+        ks.forEach(k => addJob(t, target, k, 10, Math.min(7, t.day + (e.id === 'urgent' ? 0 : 1))));
     } if (e.id === 'extension')
-        t.jobs.forEach(j => { if (j.done < j.qty && j.due === t.day)
-            j.due = Math.min(7, j.due + 1); }); for (let s of t.staff) {
+        t.jobs.forEach(j => { if (j.site===target && j.done < j.qty && j.due > t.day)
+            j.due = t.day; }); for (let s of t.staff) {
         if (sick(t, s) || e.id === 'blackout' && t.assign[s.id] === target)
             delete t.assign[s.id];
     } t.baseline = summary(simulate(t)); }
@@ -69,7 +77,7 @@ var CES = (function () {
             t.assign[s.id] = dest;
     } }
     function canAssign(t, s, id) { var _a; if (!s || !isOpen(t, id))
-        return 'Site ยังไม่เปิด'; if ([4,6].includes(t.day) && !t.events[t.day]) return 'หมุนวงล้อก่อนจัดแผน'; if (sick(t, s))
+        return 'Site ยังไม่เปิด'; if (t.day===6 && !t.events[t.day]) return 'หมุนวงล้อก่อนจัดแผน'; if (sick(t, s))
         return 'พนักงานลาป่วย'; if (training(t, s))
         return 'Training เต็มวัน'; if (((_a = t.events[t.day]) === null || _a === void 0 ? void 0 : _a.id) === 'blackout' && (t.events[t.day].target === id || 'RC-'+t.events[t.day].target === id))
         return 'Site ไฟดับวันนี้'; if (!match(t, s, id))
@@ -225,14 +233,14 @@ var CES = (function () {
         out.staffCount = staff.length;
         return Object.assign(Object.assign({}, out), { jobs, staff, rows, buckets });
     }
-    function autoPlan(t) { assert(![4,6].includes(t.day)||t.events[t.day], 'หมุนวงล้อก่อน'); defaultPlan(t); for (let s of t.staff) {
+    function autoPlan(t) { assert(t.day!==6||t.events[t.day], 'หมุนวงล้อก่อน'); defaultPlan(t); for (let s of t.staff) {
         if (sick(t, s) || training(t, s))
             continue;
-        let current = simulate(t), best = t.assign[s.id], val = current.net + current.units * 900 - current.late * 350;
+        let current = simulate(t), best = t.assign[s.id], val = current.net + current.units * 400 - current.late * 200;
         for (let id of [...t.active, 'RC', ...repairSites(t)]) {
             if (canAssign(t, s, id))
                 continue;
-            let temp = Object.assign(Object.assign({}, t), { assign: Object.assign(Object.assign({}, t.assign), { [s.id]: id }) }), r = simulate(temp), v = r.net + r.units * 900 - r.late * 350;
+            let temp = Object.assign(Object.assign({}, t), { assign: Object.assign(Object.assign({}, t.assign), { [s.id]: id }) }), r = simulate(temp), v = r.net + r.units * 400 - r.late * 200;
             if (v > val) {
                 val = v;
                 best = id;
@@ -249,7 +257,7 @@ var CES = (function () {
     } if (a.type === 'setup') {
         a=Object.assign({},a,{members:[...new Set([...(t.memberList||[]),...(Array.isArray(a.members)?a.members:[])])]});setup(t, a);
         return t;
-    } assert(t.started && t.day <= 7, 'เกมยังไม่เริ่มหรือจบแล้ว'); let wheel = [4, 6].includes(t.day) && !t.events[t.day]; if (a.type === 'spin') {
+    } assert(t.started && t.day <= 7, 'เกมยังไม่เริ่มหรือจบแล้ว'); let wheel = t.day===6 && !t.events[t.day]; if (a.type === 'spin') {
         spin(t);
         return t;
     } assert(!wheel, 'หมุนวงล้อก่อนวางแผน'); let s = t.staff.find(x => x.id === a.id); switch (a.type) {
@@ -285,12 +293,12 @@ var CES = (function () {
         case 'train':
             assert(t.day >= 2 && s && s.type === 'HQ' && !sick(t, s) && !training(t, s) && s.skills.length === 1 && SK.includes(a.skill) && !s.skills.includes(a.skill), 'ไม่ผ่านเงื่อนไข Training');
             afford(t, TRAIN);
-            t.training.push({ id: s.id, skill: a.skill });
+            t.training.push({ id: s.id, skill: a.skill, priorSite:t.assign[s.id]||null });
             delete t.assign[s.id];
             break;
         case 'cancelTrain':
             assert(training(t, s || {}), 'ไม่มี Training');
-            t.training = t.training.filter(x => x.id !== a.id);
+            {const prior=t.training.find(x=>x.id===a.id);t.training=t.training.filter(x=>x.id!==a.id);if(prior.priorSite&&!canAssign(t,s,prior.priorSite))t.assign[s.id]=prior.priorSite;}
             break;
         case 'plugin': {
             assert(t.day>=2&&t.active.includes(a.site)&&['grid','hub','repair','ot'].includes(a.value)&&typeof a.enabled==='boolean','Process ยังไม่เปิด');
@@ -302,14 +310,13 @@ var CES = (function () {
             assert(a.value === 'repair' || (!openJobs(t).some(j => j.repair && j.site === 'RC-'+a.site) && !t.staff.some(st=>st.loc==='RC-'+a.site)), 'ยังมีงานซ่อมหรือ Staff อยู่ที่ศูนย์ ต้องย้ายออกและปิดงานก่อนยกเลิก');
             t.plugins=t.plugins||{};delete t.plugins[a.site];t.models[a.site] = a.value; if(a.value!=='repair') for(const st of t.staff) if(t.assign[st.id]==='RC-'+a.site) delete t.assign[st.id];
             break;
-        case 'open':
-            assert(t.day >= 2 && sites.some(x => x.id === a.site) && !t.active.includes(a.site), 'เปิด Site ไม่ได้');
-            afford(t, OPEN);
-            t.expenses.push({ site: a.site, cost: OPEN, name: 'Open site' });
-            t.active.push(a.site);
-            let k = SK[hash(t.seed + a.site) % 4];
-            if(t.day>=4)t.staff.push(person('RG-' + a.site, k + '-RG ' + a.site, 'RG', k, a.site));
-            break;
+        case 'open': {
+            assert(t.day>=2&&t.day<7&&sites.some(x=>x.id===a.site)&&!t.active.includes(a.site)&&!t.expenses.some(x=>x.openSite===a.site),'เปิด Site ไม่ได้');
+            afford(t,OPEN);t.expenses.push({site:'HQ',cost:OPEN,name:'Open site '+a.site,openSite:a.site});break;
+        }
+        case 'cancelOpen': {
+            assert(t.expenses.some(x=>x.openSite===a.site),'ไม่มีแผนเปิด Site');t.expenses=t.expenses.filter(x=>x.openSite!==a.site);break;
+        }
         case 'tool': {
             let tool = TOOLS.find(x => x.id === a.id);
             assert(t.day >= 3 && tool && !has(t, tool.id), 'เครื่องมือยังไม่เปิดหรือซื้อแล้ว');
@@ -345,6 +352,8 @@ var CES = (function () {
                 p.skills.push(x.skill);
             }
             t.training = [];
+            const opening=t.expenses.filter(x=>x.openSite).map(x=>x.openSite);
+            for(const id of opening){t.active.push(id);if(t.day>=4){const k=SK[hash(t.seed+id)%4];t.staff.push(person('RG-'+id,k+'-RG '+id,'RG',k,id));}}
             t.expenses = [];
             t.day++;
             if (t.day <= 7) {
@@ -364,7 +373,7 @@ var CES = (function () {
         t=apply(t,{type:'setup',name:'Team 05 · AI Benchmark',members:['Regional AI'],sites:chosen});
         const utility=r=>r.net+1400*r.units-950*r.late+300*r.closedUnits;
         function optimize(t,passes=2){autoPlan(t);for(let pass=0;pass<passes;pass++){let order=t.staff.slice().sort((a,b)=>capacity(b)-capacity(a)||a.id.localeCompare(b.id));for(const st of order){if(sick(t,st)||training(t,st))continue;let base=t.assign[st.id],best=base,bestVal=utility(simulate(t));for(const dest of [null,...t.active,'RC',...repairSites(t)]){if(dest&&canAssign(t,st,dest))continue;if(dest)t.assign[st.id]=dest;else delete t.assign[st.id];const v=utility(simulate(t));if(v>bestVal+0.01){best=dest;bestVal=v;}}if(best)t.assign[st.id]=best;else delete t.assign[st.id];}}}
-        while(t.day<=7){if([4,6].includes(t.day))t=apply(t,{type:'spin'});
+        while(t.day<=7){if(t.day===6)t=apply(t,{type:'spin'});
           // Prioritize administrative savings where cash and remaining days justify cost.
           if(t.day===3||t.day===4){for(const id of ['cert','smartplus','schedule','billing']){if(has(t,'cert')&&['schedule','billing'].includes(id))continue;let tool=TOOLS.find(x=>x.id===id);if(!has(t,id)&&t.cash-investTotal(t)>=tool.cost+BASE*t.staff.length){let trial=apply(t,{type:'tool',id});autoPlan(trial);let gain=utility(simulate(trial))-utility(simulate(t));if(gain+(tool.cost)*(1-1/(8-t.day))>0)t=trial;}}}
           if(t.day===2){let needs=SK.map(k=>[k,sum(openJobs(t).filter(j=>j.skill===k),j=>j.qty-j.done)-sum(t.staff.filter(s=>s.skills.includes(k)),capacity)]).sort((a,b)=>b[1]-a[1]);for(const st of t.staff.filter(s=>s.type==='HQ').slice(0,2)){let k=needs.find(x=>!st.skills.includes(x[0]));if(k&&t.cash-investTotal(t)>=TRAIN+BASE*t.staff.length)t=apply(t,{type:'train',id:st.id,skill:k[0]});}}
@@ -376,5 +385,5 @@ var CES = (function () {
     function botAt(t,day){if(day>0&&t.botSnapshots&&t.botSnapshots[day-1])return t.botSnapshots[day-1];const h=t.history.filter(x=>x.day<=day);const jobs=t.jobs.filter(j=>j.day<=day).map(j=>{const x=clone(j);if(x.closedDay>day){delete x.closedDay;delete x.revenue;}return x;});return totals(Object.assign({},t,{day:day+1,history:h,jobs:jobs,cash:h.length?h[h.length-1].cash:START}));}
     function skillGap(t,r,id){return SK.map(k=>{const before=sum(openAt(t,id).filter(j=>j.skill===k),j=>j.qty-j.done), left=sum(r.jobs.filter(j=>j.site===id&&j.skill===k),j=>j.qty-j.done);return {skill:k,before,left,needed:Math.ceil(left/20)};}).filter(x=>x.before>0);}
     function totals(t) { let h = t.history, rev = sum(h, x => x.revenue), cost = sum(h, x => x.cost), day = t.day - 1, j = t.jobs.filter(x => x.day <= day), full = sum(j, x => x.qty), closed = sum(j.filter(x => x.closedDay && x.closedDay <= day), x => x.qty), due = sum(j.filter(x => x.due <= day), x => x.qty), ontime = sum(j.filter(x => x.due <= day && x.closedDay && x.closedDay <= x.due), x => x.qty), work = sum(h, x => x.work), paid = sum(h, x => x.paid), util = paid ? 100 * work / paid : 0, sla = due ? 100 * ontime / due : 0, service = full ? 100 * closed / full : 0, margin = rev ? 100 * (rev - cost) / rev : 0, lead = closed ? sum(h, x => x.lead) / closed : 0, score = h.length ? .4 * service + .25 * sla + .25 * clamp(margin, 0, 100) + .1 * util : 0; return { id: t.id, name: t.name, day, started: t.started, rev, cost, cash: t.cash, net: rev - cost, service, sla, util, margin, lead, score, closed, full, units: sum(h, x => x.units), productivity: paid ? sum(h, x => x.units) / (paid / H) : 0, km: sum(h, x => x.km) }; }
-    return { plugins,pluginReady,OT,OT_MULT, SK, COLORS, TIERS, REG, sites, HQ, REPAIR, byId, label, DAY, H, ADMIN, BASE, MULTI, TRAIN, OPEN, START, KM, PRICE, DAILY, MODELS, TOOLS, EVENTS, clone, sum, clamp, wage, capacity, dist, fresh, validateSites, has, sick, training, openJobs, openAt, isOpen, match, canAssign, investTotal, simulate, summary, apply, totals, eventFor, repairSites, skillGap, botRun, botAt };
+    return { urgentSites,plugins,pluginReady,OT,OT_MULT, SK, COLORS, TIERS, REG, sites, HQ, REPAIR, byId, label, DAY, H, ADMIN, BASE, MULTI, TRAIN, OPEN, START, KM, PRICE, DAILY, MODELS, TOOLS, EVENTS, clone, sum, clamp, wage, capacity, dist, fresh, validateSites, has, sick, training, openJobs, openAt, isOpen, match, canAssign, investTotal, simulate, summary, apply, totals, eventFor, repairSites, skillGap, botRun, botAt };
 })();
