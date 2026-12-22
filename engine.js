@@ -272,6 +272,7 @@ var CES = (function () {
             break;
         case 'resetAssignments':
             t.assign={};
+            for(const st of t.staff){const loc=st.loc;if(loc!=='TRANSIT'&&!canAssign(t,st,loc))t.assign[st.id]=loc;}
             break;
         case 'default':
             assert(t.day >= 1, 'ยังเปลี่ยนไม่ได้');
