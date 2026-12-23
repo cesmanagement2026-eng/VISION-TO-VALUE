@@ -15,7 +15,7 @@ var CES = (function () {
     function pluginEligible(t,id,k){
         const ev=t.events[t.day]||{},z=byId(id); if(!z||!t.active.includes(id)||ev.id==='blackout'&&ev.target===id)return false;
         const present=dest=>t.staff.filter(s=>t.assign[s.id]===dest&&!sick(t,s)&&!training(t,s)&&dist(s,byId(dest))/(ev.id==='traffic'?56:80)<H);
-        if(k==='repair')return readyTES(t,'RC-'+id);
+        if(k==='repair')return readyTES(t,'RC-'+id)&&openAt(t,'RC-'+id).some(j=>j.repair);
         if(k==='ot')return present(id).length>0;
         if(k==='grid')return present(id).length>0&&(new Set(present(id).flatMap(s=>s.skills)).size>=2&&new Set(openAt(t,id).map(j=>j.skill)).size>=2||t.active.some(x=>x!==id&&dist(z,byId(x))<=100&&present(x).length));
         if(k==='hub')return present(id).some(s=>s.region===z.region&&dist(s,z)>0&&dist(s,z)<=200);
@@ -23,10 +23,10 @@ var CES = (function () {
     }
     const pluginReady=pluginEligible;
     const label = id => id === 'TRANSIT' ? 'ระหว่างทาง' : byId(id) ? byId(id).province + ' · ' + byId(id).name : String(id);
-    const DAY = [null, ['SETUP', 'Build your network', 'ตั้งชื่อทีม เลือก 10 Sub-regions ครบ 6 ภูมิภาค; เริ่มจัด HQ 10 คนได้ทันที; RG เข้าวันที่ 4'], ['PEOPLE + PROCESS', 'Deploy & connect', 'ลากคนลง Site, เลือก Process Add-on / OT, ลงทุน Training หรือเปิดพื้นที่'], ['TECHNOLOGY', 'Digital advantage', 'ใช้เงินต้นวันลงทุนเครื่องมือ; วางแผนและปรับคนต่อได้'], ['REGIONAL', 'Activate regional team', 'RG เข้าพื้นที่แล้ว; จัดคนใกล้ Site ลดค่าเดินทาง'], ['OPERATIONS', 'Maintain the network', 'ติดตามงานค้าง จัดคนและลงทุนตามความจำเป็น'], ['CHALLENGE', 'Surprise wheel', 'หมุนวงล้อก่อนจัดแผนวันนี้'], ['FINALE', 'Deliver the outcome', 'ปิดงานให้มากที่สุดและรักษาเงินสด']];
-    const H = 9, ADMIN = 3, BASE = 1200, MULTI = 1600, TRAIN = 20000, OPEN = 30000, START = 50000, KM = 5, PRICE = { MED: 1000, LAB: 1000, EHS: 1000, TES: 1000 }, DAILY = [0, 100, 120, 152, 240, 280, 320, 360];
-    const MODELS = { standard: { name: 'Separate Visits', fee: 0, desc: 'ค่าเดินทางปกติ 5 บาท/กม. ไม่มี boost' }, grid: { name: 'One Time Grid', fee: 800, desc: '+15% อัตราทำงาน เมื่อมี ≥2 Skill ใน Site หรือมีแผนบริการ Site ใกล้ ≤100 กม.' }, hub: { name: 'Regional Hub', fee: 1200, desc: 'ลดค่าเดินทาง 15% เมื่ออยู่ภูมิภาคเดียวกันและ ≤200 กม.' }, repair: { name: 'NSP + Repair Center', fee: 1500, desc: 'เปิดศูนย์ซ่อมประจำพื้นที่ รับส่งงานเสียจาก HQ; TES ซ่อมเร็วขึ้น 20%' } };
-    const TOOLS = [{ id: 'smartplus', name: 'Nsmartplus', cost: 70000, desc: 'เพิ่มอัตราทำงาน +15% ทุก Skill' }, { id: 'schedule', name: 'Smart Scheduling', cost: 45000, desc: 'ลด Admin 1 ชม./คน/วัน' }, { id: 'billing', name: 'AI Billing', cost: 95000, desc: 'ลด Admin 2 ชม./คน/วัน' }, { id: 'ev', name: 'Car Booking / EV Cost', cost: 65000, desc: 'ลดค่าเดินทาง 20%' }, { id: 'cert', name: 'Ncertificate Digital Report', cost: 130000, desc: 'ลด Admin 3 ชม./คน/วัน' }, { id: 'mobile', name: 'N Mobile', cost: 35000, desc: 'ลดค่าเดินทางในภูมิภาคเดียวกัน 10%' }];
+    const DAY = [null, ['SETUP', 'Build your network', 'ตั้งชื่อทีม เลือก 10 Sub-regions ครบ 6 ภูมิภาค; เริ่มจัด HQ 10 คนได้ทันที; RG เข้าวันที่ 4'], ['PEOPLE + PROCESS', 'Deploy & connect', 'ลากคนลง Site, เลือก Process Add-on / OT, ลงทุน Training หรือเปิดพื้นที่'], ['TECHNOLOGY', 'Digital advantage', 'ใช้เงินต้นวันลงทุนเครื่องมือ; วางแผนและปรับคนต่อได้'], ['REGIONAL', 'Activate regional team', 'RG ประจำ Site อัตโนมัติ; HQ เท่านั้นที่โยกได้'], ['OPERATIONS', 'Maintain the network', 'ติดตามงานค้าง จัดคนและลงทุนตามความจำเป็น'], ['CHALLENGE', 'Surprise wheel', 'หมุนวงล้อก่อนจัดแผนวันนี้'], ['FINALE', 'Deliver the outcome', 'ปิดงานให้มากที่สุดและรักษาเงินสด']];
+    const H = 9, ADMIN = 3, BASE = 1200, MULTI = 1600, TRAIN = 20000, OPEN = 30000, START = 50000, KM = 5, PRICE = { MED: 1000, LAB: 1000, EHS: 1000, TES: 1000 }, DAILY = [0, 280, 300, 320, 500, 560, 620, 680];
+    const MODELS = { standard: { name: 'Separate Visits', fee: 0, desc: 'ค่าเดินทางปกติ 5 บาท/กม. ไม่มี boost' }, grid: { name: 'One Time Grid', fee: 150, desc: '+15% อัตราทำงาน เมื่อมี ≥2 Skill ใน Site หรือมีแผนบริการ Site ใกล้ ≤100 กม.' }, hub: { name: 'Regional Hub', fee: 100, desc: 'ลดค่าเดินทาง 15% เมื่ออยู่ภูมิภาคเดียวกันและ ≤200 กม.' }, repair: { name: 'NSP + Repair Center', fee: 250, desc: 'เปิดศูนย์ซ่อมประจำพื้นที่ รับส่งงานเสียจาก HQ; TES ซ่อมเร็วขึ้น 20%' } };
+    const TOOLS = [{ id: 'smartplus', name: 'Nsmartplus', cost: 120000, desc: 'เพิ่มอัตราทำงาน +15% ทุก Skill' }, { id: 'schedule', name: 'Smart Scheduling', cost: 100000, desc: 'ลด Admin 1 ชม./คน/วัน' }, { id: 'billing', name: 'AI Billing', cost: 160000, desc: 'ลด Admin 2 ชม./คน/วัน' }, { id: 'ev', name: 'Car Booking / EV Cost', cost: 130000, desc: 'ลดค่าเดินทาง 20%' }, { id: 'cert', name: 'Ncertificate Digital Report', cost: 220000, desc: 'ลด Admin 3 ชม./คน/วัน' }, { id: 'mobile', name: 'N Mobile', cost: 110000, desc: 'ลดค่าเดินทางในภูมิภาคเดียวกัน 10%' }];
     const EVENTS = [{ id: 'sick', name: 'Staff sick', desc: 'HQ 2 คน (MED-HQ 1 และ LAB-HQ 1) ลาป่วย 1 วัน ยังจ่ายค่าแรง' }, { id: 'repair', name: 'Equipment breakdown', desc: 'เพิ่มงานซ่อม TES 10 เครื่อง ส่งกลับ HQ หรือศูนย์ NSP + Repair Center' }, { id: 'blackout', name: 'Power outage', desc: 'Site ที่มีงานค้างมากที่สุดปิดทำงานวันนี้; ไม่เสียงาน แต่เสียเวลา' }, { id: 'urgent', name: 'Urgent customer', desc: 'เพิ่ม MED 10 + LAB 10 เครื่อง ต้องส่งวันนี้' }, { id: 'traffic', name: 'Travel disruption', desc: 'ความเร็วเดินทางลด 30% วันนี้' }, { id: 'extension', name: 'Deadline shortened', desc: 'งานค้างใน Site เป้าหมายต้องส่งภายในวันนี้' }, { id: 'surge', name: 'Extra workload', desc: 'เพิ่ม EHS 10 + TES 10 เครื่อง ครบกำหนดวันถัดไป' }];
     const clone = x => JSON.parse(JSON.stringify(x)), sum = (a, f) => a.reduce((n, v) => n + f(v), 0), clamp = (n, a, b) => Math.max(a, Math.min(b, n)), wage = s => s.skills.length > 1 ? MULTI : BASE, capacity = s => s.skills.length > 1 ? 30 : 20;
     function hash(s) { let h = 2166136261; for (const c of String(s)) {
@@ -42,25 +42,31 @@ var CES = (function () {
     function person(id, name, type, skill, home) { let p = byId(home); return { id, name, type, skills: [skill], home, loc: home, lat: p.lat, lon: p.lon, region: p.region, lastDest: null }; }
     function validateSites(ids) { return Array.isArray(ids) && ids.length === 10 && new Set(ids).size === 10 && ids.every(id => sites.some(s => s.id === id)) && Object.keys(REG).every(r => ids.some(id => byId(id).region === r)); }
     function setup(t, a) { assert(!t.started, 'ทีมเริ่มแล้ว'); assert(validateSites(a.sites), 'เลือก 10 Sub-regions และครบ 6 ภูมิภาค'); assert(typeof a.name === 'string' && a.name.trim() && a.name.length <= 60, 'กรอกชื่อทีม'); assert(Array.isArray(a.members) && a.members.length>=1 && a.members.length<=20 && a.members.every(n=>typeof n==='string'&&n.trim()&&n.length<=60), 'เพิ่มรายชื่อ Management Team ทีละคน'); t.name = a.name.trim(); t.memberList = a.members.map(n=>n.trim()); t.members = t.memberList.join(', '); t.active = [...a.sites].sort((a, b) => sites.findIndex(x => x.id === a) - sites.findIndex(x => x.id === b)); let counts = {}; t.staff = ['MED', 'MED', 'MED', 'LAB', 'LAB', 'LAB', 'EHS', 'EHS', 'TES', 'TES'].map((k, i) => person('H' + (i + 1), `${k}-HQ ${counts[k] = (counts[k] || 0) + 1}`, 'HQ', k, 'HQ')); t.started = true; release(t); defaultPlan(t); t.baseline = summary(simulate(t)); }
-    function addRegional(t){let n=0;for(let i=0;i<t.active.length;i++){let id=t.active[i];for(let j=0;j<(i<10&&i%2===0?2:1);j++){const k=SK[n%4];n++;t.staff.push(person('R'+n,k+'-RG '+String(n).padStart(2,'0'),'RG',k,id));}}}
+    function addRegional(t){let n=0;for(let i=0;i<t.active.length;i++){let id=t.active[i];for(let j=0;j<(i<10&&i%2===0?2:1);j++){const needed=[...new Set(openAt(t,id).map(j=>j.skill))];const k=needed[j%Math.max(1,needed.length)]||SK[n%4];n++;t.staff.push(person('R'+n,k+'-RG '+String(n).padStart(2,'0'),'RG',k,id));}}}
     function distribute(total, ids, rng) { let weights = ids.map(id => .6 + rng() * 1.4), w = sum(weights, x => x), out = weights.map(x => Math.floor(x / w * total)), left = total - sum(out, x => x); for (let i = 0; i < left; i++)
         out[i % out.length]++; return out; }
     function addJob(t, site, skill, qty, due, extra = {}) { var _a; if (qty <= 0)
         return; let id = 'D' + t.day + '-' + String(t.jobs.length + 1).padStart(3, '0'); t.jobs.push(Object.assign({ id, site, origin: site, skill, qty, done: 0, day: t.day, due, price: PRICE[skill], branch: 1 + hash(id) % Math.max(1, ((_a = byId(site)) === null || _a === void 0 ? void 0 : _a.branches) || 1) }, extra)); }
     function release(t) {
-        // A site closed yesterday rests for one day; unfinished orders are never removed.
-        const ids=t.active.filter(id=>!(t.jobs.some(j=>j.site===id&&j.closedDay===t.day-1)&&!openAt(t,id).length));
-        // In the rare all-sites-closed case defer today's demand, not force a new job into a rest site.
-        if(!ids.length){t.deferred=(t.deferred||0)+DAILY[t.day];return;}
-        const near=ids.slice().sort((a,b)=>dist(HQ,byId(a))-dist(HQ,byId(b))||a.localeCompare(b));
-        const urgent=near.slice(0,2),per=(DAILY[t.day]+(t.deferred||0))/4;t.deferred=0;
-        for(let i=0;i<4;i++){
-            let k=SK[i],left=per;
-            let reachable=ids.map(id=>({id,score:Math.min(...t.staff.filter(st=>st.skills.includes(k)&&(!missionSite(t,st)||missionSite(t,st)===id)).map(st=>dist(st,byId(id))),1e5)})).sort((a,b)=>a.score-b.score||a.id.localeCompare(b.id)).map(x=>x.id);
-            let core=t.day===1?near.slice(0,3):reachable.filter(id=>t.staff.some(st=>st.skills.includes(k)&&(!missionSite(t,st)||missionSite(t,st)===id)&&dist(st,byId(id))<400)).slice(0,t.day<=3?3:5);if(!core.length)core=reachable.slice(0,2);
-            let quota=Math.ceil(per*(t.day<=3?.9:.88)),n=0;
-            while(quota>0){let q=Math.min(t.day<=2?5:t.day<=4?12:24,quota),id=core.slice().sort((a,b)=>{let cost=x=>{let st=t.staff.filter(p=>p.skills.includes(k)&&(!missionSite(t,p)||missionSite(t,p)===x)),c=sum(st,p=>Math.max(0,1-dist(p,byId(x))/480)*capacity(p)),load=sum(openAt(t,x).filter(j=>j.skill===k),j=>j.qty-j.done);return (load+q)/Math.max(1,c)+Math.min(...st.map(p=>dist(p,byId(x))),10000)/1000;};return cost(a)-cost(b)||a.localeCompare(b);})[0];addJob(t,id,k,q,Math.min(7,t.day+(urgent.includes(id)?0:1+n%3)));quota-=q;left-=q;n++;}
-            n=0;while(left>0){let q=Math.min(t.day<=3?5:15,left),id=ids[(i*3+n+t.day-1)%ids.length];addJob(t,id,k,q,Math.min(7,t.day+(urgent.includes(id)?0:2)));left-=q;n++;}
+        const target=Math.ceil(t.active.length*.75), backlog=t.active.filter(id=>openAt(t,id).length), rest=t.active.filter(id=>!openAt(t,id).length&&t.jobs.some(j=>j.site===id&&j.closedDay===t.day-1));
+        const eligible=t.active.filter(id=>!rest.includes(id)), rng=random(t.seed+'-demand-'+t.day), demand=DAILY[t.day];
+        const reachable=id=>Math.min(...t.staff.filter(st=>st.type==='RG'?st.home===id:!missionSite(t,st)||missionSite(t,st)===id).map(st=>dist(st,byId(id))),3000);
+        const load=id=>sum(openAt(t,id),j=>j.qty-j.done);
+        const ranked=arr=>arr.slice().sort((a,b)=>(reachable(a)+load(a)*16)-(reachable(b)+load(b)*16)||hash(t.seed+t.day+a)-hash(t.seed+t.day+b));
+        // Give each newly needed site a small order, then concentrate larger orders near available staff.
+        const need=Math.max(0,target-backlog.length), newSites=[...ranked(eligible.filter(id=>!backlog.includes(id))),...ranked(rest)].slice(0,need);
+        const core=ranked(eligible.length?eligible:t.active).slice(0,Math.min(t.day<=3?4:7,t.active.length));
+        const planned={};let left=demand;const minQty=t.day<=3?4:8;
+        for(const id of newSites){planned[id]=minQty;left-=minQty;}
+        const split=distribute(left,core,rng);core.forEach((id,i)=>planned[id]=(planned[id]||0)+split[i]);
+        const urgent=Object.keys(planned).sort((a,b)=>reachable(a)-reachable(b)).slice(0,2), assignedSkills={};
+        for(const id of Object.keys(planned).sort((a,b)=>planned[b]-planned[a])){
+            const qty=planned[id], onSite=t.staff.filter(st=>st.type==='RG'?st.home===id:missionSite(t,st)===id||st.loc===id);
+            const available=SK.map(k=>{const capable=t.staff.filter(st=>st.skills.includes(k)&&(st.type==='RG'?st.home===id:!missionSite(t,st)||missionSite(t,st)===id));const local=capable.filter(st=>dist(st,byId(id))<1);return {k,rank:(assignedSkills[k]||0)*1.3+Math.min(...capable.map(st=>dist(st,byId(id))),3000)/8-local.length*35};}).sort((a,b)=>a.rank-b.rank||a.k.localeCompare(b.k));
+            const old=[...new Set(openAt(t,id).map(j=>j.skill))], first=old.find(k=>onSite.some(st=>st.skills.includes(k)))||old[0]||available[0].k;
+            const second=t.day>=4&&qty>=20?available.find(x=>x.k!==first&&onSite.some(st=>st.skills.includes(x.k)))?.k:null;
+            const parts=second?[[first,Math.ceil(qty*.65)],[second,Math.floor(qty*.35)]]:[[first,qty]];
+            for(const [k,total] of parts){assignedSkills[k]=(assignedSkills[k]||0)+total;let remain=total,n=0;while(remain>0){const q=Math.min(remain,t.day<=2?8:t.day<=4?12:16);addJob(t,id,k,q,Math.min(7,t.day+(urgent.includes(id)&&n===0?0:1+n%3)));remain-=q;n++;}}
         }
     }
     // Rank actual overdue/due-today outstanding sites; highlight only two priorities.
@@ -72,7 +78,7 @@ var CES = (function () {
     const openAt = (t, id) => openJobs(t).filter(j => j.site === id);
     const isOpen = (t, id) => t.active.includes(id) || id === 'RC' || repairSites(t).includes(id);
     const match = (t,s,id)=>openAt(t,id).some(j=>s.skills.includes(j.skill)) || (s.skills.includes('TES')&&id.startsWith('RC-')&&repairSites(t).includes(id));
-    function missionSite(t,s){if(!s)return null; if(s.loc==='TRANSIT'&&s.lastDest)return s.lastDest; return s.mission&&s.mission.jobs.some(id=>t.jobs.some(j=>j.id===id&&j.site===s.mission.site&&j.done<j.qty))?s.mission.site:null;}
+    function missionSite(t,s){if(!s||s.type==='RG')return null; if(s.loc==='TRANSIT'&&s.lastDest)return s.lastDest; return s.mission&&openAt(t,s.mission.site).length?s.mission.site:null;}
     function locked(t,s){return !!missionSite(t,s);}
     function eventFor(t) { return EVENTS[Math.floor(random(t.seed + '-wheel-' + t.day)() * EVENTS.length)]; }
     function spin(t) { assert(t.day===6 && !t.events[t.day], 'วันนี้ไม่มีวงล้อหรือหมุนแล้ว'); let e = eventFor(t), target = [...t.active].sort((a, b) => sum(openAt(t, b), j => j.qty - j.done) - sum(openAt(t, a), j => j.qty - j.done) || a.localeCompare(b))[0]; t.events[t.day] = { id: e.id, target }; if (e.id === 'repair') {
@@ -87,12 +93,12 @@ var CES = (function () {
             delete t.assign[s.id];
     } t.baseline = summary(simulate(t)); }
     function defaultPlan(t) { var _a; t.assign = {}; for (let s of t.staff) {
-        let dest = missionSite(t,s)||s.loc;
+        let dest = s.type==='RG'?s.home:missionSite(t,s)||s.loc;
         if (!sick(t, s) && isOpen(t, dest) && (missionSite(t,s)===dest||match(t, s, dest)) && !(((_a = t.events[t.day]) === null || _a === void 0 ? void 0 : _a.id) === 'blackout' && t.events[t.day].target === dest))
             t.assign[s.id] = dest;
     } }
     function canAssign(t, s, id) { var _a; if (!s || !isOpen(t, id))
-        return 'Site ยังไม่เปิด'; if(missionSite(t,s)&&missionSite(t,s)!==id)return 'ติดภารกิจเดิม / ต้องปิดงานก่อนโยก'; if (t.day===6 && !t.events[t.day]) return 'หมุนวงล้อก่อนจัดแผน'; if (sick(t, s))
+        return 'Site ยังไม่เปิด'; if(s.type==='RG'&&id!==s.home)return 'RG ประจำพื้นที่เท่านั้น ไม่สามารถโยกไป Site อื่น'; if(missionSite(t,s)&&missionSite(t,s)!==id)return 'ติดภารกิจเดิม / ต้องปิดงานก่อนโยก'; if (t.day===6 && !t.events[t.day]) return 'หมุนวงล้อก่อนจัดแผน'; if (sick(t, s))
         return 'พนักงานลาป่วย'; if (training(t, s))
         return 'Training เต็มวัน'; if (((_a = t.events[t.day]) === null || _a === void 0 ? void 0 : _a.id) === 'blackout' && (t.events[t.day].target === id || 'RC-'+t.events[t.day].target === id))
         return 'Site ไฟดับวันนี้'; if (!match(t, s, id)&&missionSite(t,s)!==id)
@@ -100,8 +106,9 @@ var CES = (function () {
     function investTotal(t) { return sum(t.expenses, x => x.cost) + sum(t.training, () => TRAIN); }
     function afford(t, c) { assert(t.cash - investTotal(t) >= c, 'เงินสดต้นวันไม่พอ (ไม่ใช้รายได้ที่ยังไม่ยืนยัน)'); }
     function summary(r) { return { revenue: r.revenue, cost: r.cost, net: r.net, units: r.units, remaining: r.remaining, util: r.util, closed: r.closed, late: r.late, unassigned: r.unassigned, km: r.km }; }
-    function simulate(t) {
+    function simulate(t,withoutRepair=null) {
         var _a, _b, _c;
+        t=Object.assign({},t,{assign:Object.assign({},t.assign)});for(const st of t.staff.filter(x=>x.type==='RG')){if(match(t,st,st.home)&&!sick(t,st))t.assign[st.id]=st.home;else delete t.assign[st.id];}
         let staff = clone(t.staff), jobs = clone(t.jobs), jobBefore={}, rows = [], buckets = {}, event = t.events[t.day] || {}, out = { revenue: 0, wage: 0, travelCost: 0, modelCost: 0, investment: 0, shipping: 0, work: 0, km: 0, units: 0, closed: 0, closedUnits: 0, onTime: 0, lead: 0, standby: 0, unassigned: 0, paid: staff.length * H };
         function bucket(id) { var _a; return (_a = buckets[id]) !== null && _a !== void 0 ? _a : (buckets[id] = { id, before: 0, after: 0, full: 0, completed: 0, people: 0, planned: 0, work: 0, paid: 0, revenue: 0, wage: 0, travel: 0, model: 0, invest: 0, shipping: 0, units: 0, closed: 0, late: 0, staff: [] }); }
         ['HQ', ...t.active, 'RC', ...repairSites(t)].forEach(bucket);
@@ -123,7 +130,7 @@ var CES = (function () {
             out.investment += TRAIN;
         }
         for (let id of t.active) {
-            for(const k of plugins(t,id)){if(k==='ot'||!pluginReady(t,id,k))continue;let fee=MODELS[k].fee;bucket(id).model+=fee;out.modelCost+=fee;}
+            for(const k of plugins(t,id)){if(k==='ot'||(k==='repair'&&withoutRepair===id)||!pluginReady(t,id,k))continue;let z=byId(id),dest=k==='repair'?'RC-'+id:id;let count=t.staff.filter(st=>t.assign[st.id]===dest&&!canAssign(t,st,dest)&&dist(st,byId(dest))/(event.id==='traffic'?56:80)<H&&(k!=='hub'||st.region===z.region&&dist(st,z)>0&&dist(st,z)<=200)&&(k!=='repair'||st.skills.includes('TES'))).length;let fee=MODELS[k].fee*count;bucket(id).model+=fee;out.modelCost+=fee;}
         }
         let planGroups = {};
         for (let s of staff) {
@@ -151,7 +158,7 @@ var CES = (function () {
                 rows.push(rec);
                 continue;
             }
-            if(!missionSite(t,s)||!s.mission||s.mission.site!==id)s.mission={site:id,jobs:openAt(t,id).filter(j=>s.skills.includes(j.skill)).map(j=>j.id)};
+            if(s.type==='HQ')s.mission={site:id,jobs:openAt(t,id).map(j=>j.id)};
             let z = byId(id), model = id.startsWith('RC-') ? 'repair' : 'standard', activePlugins=plugins(t,id).filter(k=>pluginReady(t,id,k)), overtime=activePlugins.includes('ot') || (id.startsWith('RC-') && plugins(t,id.slice(3)).includes('ot')), distance = dist(s, z), speed = event.id === 'traffic' ? 56 : 80, travel = Math.min(H, distance / speed), covered = Math.min(distance, travel * speed), factor = 1;
             if (activePlugins.includes('hub') && s.region === z.region && distance <= 200)
                 factor *= .85;
@@ -191,7 +198,7 @@ var CES = (function () {
             let bonus = 1 + (has(t, 'smartplus') ? .15 : 0) + (activePlugins.includes('grid') && (mixed || nearby) ? .15 : 0);
             let q = jobs.filter(j => j.site === id && j.done < j.qty && s.skills.includes(j.skill)).sort((a, b) => t.priority === 'revenue' ? b.price - a.price || a.due - b.due || a.id.localeCompare(b.id) : a.due - b.due || (a.qty - a.done) - (b.qty - b.done) || a.id.localeCompare(b.id));
             for (let j of q) {
-                let rate = base / 6 * bonus * (j.repair && model === 'repair' ? 1.2 : 1), u = Math.min(j.qty - j.done, Math.floor(available * rate + 1e-8), maxUnits - rec.units);
+                let rate = base / 6 * bonus * (j.repair && model === 'repair' && id!=='RC-'+withoutRepair ? 1.2 : 1), u = Math.min(j.qty - j.done, Math.floor(available * rate + 1e-8), maxUnits - rec.units);
                 if (u <= 0)
                     continue;
                 let hours = u / rate;
@@ -235,7 +242,7 @@ var CES = (function () {
             b.net = b.revenue - b.cost;
             b.util = b.paid ? 100 * b.work / b.paid : 0;
         }
-        for(const st of staff){if(st.loc!=='TRANSIT'&&st.mission&&!st.mission.jobs.some(id=>jobs.some(j=>j.id===id&&j.done<j.qty)))delete st.mission;}
+        for(const st of staff){if(st.loc!=='TRANSIT'&&st.mission&&!jobs.some(j=>j.site===st.mission.site&&j.done<j.qty))delete st.mission;}
         out.cost = out.wage + out.travelCost + out.modelCost + out.investment + out.shipping;
         out.net = out.revenue - out.cost;
         out.cash = t.cash + out.net;
@@ -250,14 +257,27 @@ var CES = (function () {
         out.staffCount = staff.length;
         return Object.assign(Object.assign({}, out), { jobs, staff, rows, buckets });
     }
+    function compareInvestment(t,kind,id,key){
+        let on=clone(t),off=clone(t), active=kind==='tool'?has(t,key):plugins(t,id).includes(key);
+        if(kind==='tool'){const tool=TOOLS.find(x=>x.id===key);assert(tool,'Unknown tool');on.tools=[...new Set([...on.tools,key])];off.tools=off.tools.filter(x=>x!==key);on.expenses=on.expenses.filter(x=>x.toolId!==key);off.expenses=off.expenses.filter(x=>x.toolId!==key);}
+        else {for(const [state,enable] of [[on,true],[off,false]]){state.plugins=state.plugins||{};state.plugins[id]=plugins(state,id).filter(x=>x!==key);if(enable)state.plugins[id].push(key);state.models[id]='standard';}}
+        // Repair routing is held constant; removing the center with jobs/assigned staff is not a valid counterfactual.
+        const repair=kind==='process'&&key==='repair';
+        if(repair&&!active&&!openAt(t,'RC-'+id).length)return {active,units:0,remaining:0,travelSaving:0,adminSaving:0,costSaving:0,revenue:0,net:0,fee:0,closed:0};
+        const a=repair?simulate(on,id):simulate(off),b=simulate(on), diff=(x,y)=>Math.round((x-y)*10)/10;
+        const totalAdmin=r=>sum(r.rows,x=>x.admin||0);
+        return {active,units:diff(b.units,a.units),remaining:diff(a.remaining,b.remaining),travelSaving:diff(a.travelCost,b.travelCost),adminSaving:diff(totalAdmin(a),totalAdmin(b)),costSaving:diff(a.cost,b.cost),revenue:diff(b.revenue,a.revenue),net:diff(b.net,a.net),fee:kind==='tool'?TOOLS.find(x=>x.id===key).cost:diff(b.modelCost,a.modelCost),closed:diff(b.closed,a.closed)};
+    }
+    function investmentSummary(t,r){const off=clone(t);off.tools=[];off.expenses=off.expenses.filter(x=>!x.toolId);for(const id of off.active){off.plugins=off.plugins||{};off.plugins[id]=plugins(off,id).filter(k=>k==='repair');off.models[id]='standard';}const base=simulate(off);return {closed:r.closed-base.closed,costSaving:(base.cost-base.investment)-(r.cost-r.investment),units:r.units-base.units,travelSaving:base.travelCost-r.travelCost,adminSaving:sum(base.rows,x=>x.admin||0)-sum(r.rows,x=>x.admin||0),revenue:r.revenue-base.revenue,operatingNet:(r.net+r.investment)-(base.net+base.investment),site:Object.fromEntries(t.active.map(id=>[id,{units:(r.buckets[id]?.units||0)-(base.buckets[id]?.units||0),travelSaving:(base.buckets[id]?.travel||0)-(r.buckets[id]?.travel||0),costSaving:((base.buckets[id]?.cost||0)-(base.buckets[id]?.invest||0))-((r.buckets[id]?.cost||0)-(r.buckets[id]?.invest||0))}]))};}
+    function futureValue(t,r){if(t.day>=7)return 0;let used={};return sum(r.rows.filter(x=>x.type==='HQ'&&(x.to==='TRANSIT'||x.travelOnly)&&x.planned),x=>{let key=x.planned+':'+x.skills.join('/'),qty=sum(r.jobs.filter(j=>j.site===x.planned&&x.skills.includes(j.skill)),j=>j.qty-j.done);let n=Math.min(20,Math.max(0,qty-(used[key]||0)));used[key]=(used[key]||0)+n;return n*650;});}
     function autoPlan(t) { assert(t.day!==6||t.events[t.day], 'หมุนวงล้อก่อน'); defaultPlan(t); for (let s of t.staff) {
-        if (sick(t, s) || training(t, s)||locked(t,s))
+        if (s.type==='RG'||sick(t, s) || training(t, s)||locked(t,s))
             continue;
-        let current = simulate(t), best = t.assign[s.id], val = current.net + current.units * 400 - current.late * 200;
+        let current = simulate(t), best = t.assign[s.id], val = current.net + current.units * 400 - current.late * 200 + futureValue(t,current);
         for (let id of [...t.active, 'RC', ...repairSites(t)]) {
             if (canAssign(t, s, id))
                 continue;
-            let temp = Object.assign(Object.assign({}, t), { assign: Object.assign(Object.assign({}, t.assign), { [s.id]: id }) }), r = simulate(temp), v = r.net + r.units * 400 - r.late * 200;
+            let temp = Object.assign(Object.assign({}, t), { assign: Object.assign(Object.assign({}, t.assign), { [s.id]: id }) }), r = simulate(temp), v = r.net + r.units * 400 - r.late * 200 + futureValue(temp,r);
             if (v > val) {
                 val = v;
                 best = id;
@@ -279,13 +299,13 @@ var CES = (function () {
         return t;
     } assert(!wheel, 'หมุนวงล้อก่อนวางแผน'); let s = t.staff.find(x => x.id === a.id); switch (a.type) {
         case 'assign': {
-            let e = canAssign(t, s, a.site);
+            assert(s&&s.type==='HQ','RG ทำงานประจำพื้นที่อัตโนมัติ ไม่สามารถจัดแผนเอง');let e = canAssign(t, s, a.site);
             assert(!e, e);
             t.assign[s.id] = a.site;
             break;
         }
         case 'unassign':
-            assert(s&&!locked(t,s), 'ติดภารกิจเดิม ยังยกเลิกไม่ได้');
+            assert(s&&s.type==='HQ'&&!locked(t,s), 'RG ประจำพื้นที่ / HQ ติดภารกิจเดิม ยังยกเลิกไม่ได้');
             delete t.assign[s.id];
             break;
         case 'rename':
@@ -358,8 +378,8 @@ var CES = (function () {
         }
         case 'commit': {
             let r = simulate(t);
-            let base = t.baseline || summary(r);
-            t.history.push(Object.assign(Object.assign({ day: t.day }, summary(r)), { cash: r.cash, closedUnits: r.closedUnits, onTime: r.onTime, lead: r.lead, paid: r.paid, work: r.work, wage: r.wage, shipping: r.shipping, travelCost: r.travelCost, modelCost: r.modelCost, investment: r.investment, lateOrders: r.lateOrders, zeroWork: r.zeroWork, assigned: r.assigned, staffCount: r.staffCount, baseline: base, sites: Object.values(r.buckets).map(b => ({ id: b.id, before: b.before, after: b.after, units: b.units, people: b.people, hq:b.hq,rg:b.rg,plannedHQ:b.plannedHQ,plannedRG:b.plannedRG,transit:b.transit,zero:b.zero,productivity:b.productivity,skills:b.skills,revenue: b.revenue, cost: b.cost, net: b.net, late: b.late })), staffReview:r.rows.map(x=>({id:x.id,name:x.name,planned:x.planned,to:x.to,units:x.units,status:x.status,etaDay:x.etaDay||null,travelOnly:!!x.travelOnly})), routes: r.rows.filter(x => x.km).map(x => ({ id: x.id, from: x.from, to: x.to, planned: x.planned, km: x.km, cost: x.travelCost })) }));
+            let base = t.baseline || summary(r);const benefits=investmentSummary(t,r);
+            t.history.push(Object.assign(Object.assign({ day: t.day }, summary(r)), { benefits:benefits,cash: r.cash, closedUnits: r.closedUnits, onTime: r.onTime, lead: r.lead, paid: r.paid, work: r.work, wage: r.wage, shipping: r.shipping, travelCost: r.travelCost, modelCost: r.modelCost, investment: r.investment, lateOrders: r.lateOrders, zeroWork: r.zeroWork, assigned: r.assigned, staffCount: r.staffCount, baseline: base, sites: Object.values(r.buckets).map(b => ({ id: b.id, before: b.before, after: b.after, units: b.units, people: b.people, hq:b.hq,rg:b.rg,plannedHQ:b.plannedHQ,plannedRG:b.plannedRG,transit:b.transit,zero:b.zero,productivity:b.productivity,skills:b.skills,revenue: b.revenue, cost: b.cost, net: b.net, late: b.late })), staffReview:r.rows.map(x=>({id:x.id,name:x.name,planned:x.planned,to:x.to,units:x.units,status:x.status,etaDay:x.etaDay||null,travelOnly:!!x.travelOnly})), routes: r.rows.filter(x => x.km).map(x => ({ id: x.id, from: x.from, to: x.to, planned: x.planned, km: x.km, cost: x.travelCost })) }));
             t.cash = r.cash;
             t.jobs = r.jobs;
             t.staff = r.staff;
@@ -388,7 +408,7 @@ var CES = (function () {
         let t=fresh(5,seed); const chosen=['G18','G2','G3','G5','UN','UNE','US','EA','LS','WE'];
         t=apply(t,{type:'setup',name:'Team 05 · AI Benchmark',members:['Regional AI'],sites:chosen});
         const utility=r=>r.net+1400*r.units-950*r.late+300*r.closedUnits;
-        function optimize(t,passes=2){autoPlan(t);for(let pass=0;pass<passes;pass++){let order=t.staff.slice().sort((a,b)=>capacity(b)-capacity(a)||a.id.localeCompare(b.id));for(const st of order){if(sick(t,st)||training(t,st)||locked(t,st))continue;let base=t.assign[st.id],best=base,bestVal=utility(simulate(t));for(const dest of [null,...t.active,'RC',...repairSites(t)]){if(dest&&canAssign(t,st,dest))continue;if(dest)t.assign[st.id]=dest;else delete t.assign[st.id];const v=utility(simulate(t));if(v>bestVal+0.01){best=dest;bestVal=v;}}if(best)t.assign[st.id]=best;else delete t.assign[st.id];}}}
+        function optimize(t,passes=2){autoPlan(t);for(let pass=0;pass<passes;pass++){let order=t.staff.slice().sort((a,b)=>capacity(b)-capacity(a)||a.id.localeCompare(b.id));for(const st of order){if(st.type==='RG'||sick(t,st)||training(t,st)||locked(t,st))continue;let base=t.assign[st.id],best=base,bestVal=utility(simulate(t));for(const dest of [null,...t.active,'RC',...repairSites(t)]){if(dest&&canAssign(t,st,dest))continue;if(dest)t.assign[st.id]=dest;else delete t.assign[st.id];const v=utility(simulate(t));if(v>bestVal+0.01){best=dest;bestVal=v;}}if(best)t.assign[st.id]=best;else delete t.assign[st.id];}}}
         while(t.day<=7){if(t.day===6)t=apply(t,{type:'spin'});
           // Prioritize administrative savings where cash and remaining days justify cost.
           if(t.day===3||t.day===4){for(const id of ['cert','smartplus','schedule','billing']){if(has(t,'cert')&&['schedule','billing'].includes(id))continue;let tool=TOOLS.find(x=>x.id===id);if(!has(t,id)&&t.cash-investTotal(t)>=tool.cost+BASE*t.staff.length){let trial=apply(t,{type:'tool',id});autoPlan(trial);let gain=utility(simulate(trial))-utility(simulate(t));if(gain+(tool.cost)*(1-1/(8-t.day))>0)t=trial;}}}
@@ -401,5 +421,5 @@ var CES = (function () {
     function botAt(t,day){if(day>0&&t.botSnapshots&&t.botSnapshots[day-1])return t.botSnapshots[day-1];const h=t.history.filter(x=>x.day<=day);const jobs=t.jobs.filter(j=>j.day<=day).map(j=>{const x=clone(j);if(x.closedDay>day){delete x.closedDay;delete x.revenue;}return x;});return totals(Object.assign({},t,{day:day+1,history:h,jobs:jobs,cash:h.length?h[h.length-1].cash:START}));}
     function skillGap(t,r,id){return SK.map(k=>{const before=sum(openAt(t,id).filter(j=>j.skill===k),j=>j.qty-j.done), left=sum(r.jobs.filter(j=>j.site===id&&j.skill===k),j=>j.qty-j.done);return {skill:k,before,left,needed:Math.ceil(left/20)};}).filter(x=>x.before>0);}
     function totals(t) { let h = t.history, rev = sum(h, x => x.revenue), cost = sum(h, x => x.cost), day = t.day - 1, j = t.jobs.filter(x => x.day <= day), full = sum(j, x => x.qty), closed = sum(j.filter(x => x.closedDay && x.closedDay <= day), x => x.qty), due = sum(j.filter(x => x.due <= day), x => x.qty), ontime = sum(j.filter(x => x.due <= day && x.closedDay && x.closedDay <= x.due), x => x.qty), work = sum(h, x => x.work), paid = sum(h, x => x.paid), util = paid ? 100 * work / paid : 0, sla = due ? 100 * ontime / due : 0, service = full ? 100 * closed / full : 0, margin = rev ? 100 * (rev - cost) / rev : 0, lead = closed ? sum(h, x => x.lead) / closed : 0, score = h.length ? .4 * service + .25 * sla + .25 * clamp(margin, 0, 100) + .1 * util : 0; return { network:t.active.map(id=>({id,plugins:plugins(t,id)})),tools:t.tools.slice(), id: t.id, name: t.name, day, started: t.started, rev, cost, cash: t.cash, net: rev - cost, service, sla, util, margin, lead, score, closed, full, units: sum(h, x => x.units), productivity: paid ? sum(h, x => x.units) / (paid / H) : 0, km: sum(h, x => x.km) }; }
-    return { missionSite,locked,pluginEligible,urgentSites,plugins,pluginReady,OT,OT_MULT, SK, COLORS, TIERS, REG, sites, HQ, REPAIR, byId, label, DAY, H, ADMIN, BASE, MULTI, TRAIN, OPEN, START, KM, PRICE, DAILY, MODELS, TOOLS, EVENTS, clone, sum, clamp, wage, capacity, dist, fresh, validateSites, has, sick, training, openJobs, openAt, isOpen, match, canAssign, investTotal, simulate, summary, apply, totals, eventFor, repairSites, skillGap, botRun, botAt };
+    return { compareInvestment,investmentSummary,missionSite,locked,pluginEligible,urgentSites,plugins,pluginReady,OT,OT_MULT, SK, COLORS, TIERS, REG, sites, HQ, REPAIR, byId, label, DAY, H, ADMIN, BASE, MULTI, TRAIN, OPEN, START, KM, PRICE, DAILY, MODELS, TOOLS, EVENTS, clone, sum, clamp, wage, capacity, dist, fresh, validateSites, has, sick, training, openJobs, openAt, isOpen, match, canAssign, investTotal, simulate, summary, apply, totals, eventFor, repairSites, skillGap, botRun, botAt };
 })();
