@@ -1,5 +1,5 @@
 // Keep your current Apps Script /exec URL here (do not deploy a blank URL).
-window.CES_BACKEND_URL = window.CES_BACKEND_URL || "https://script.google.com/macros/s/AKfycbxp8mDPkUUx54HydQinmCS-h6-sflbVECtCes-Iq-6PAxuCM7a9n-KvIOmwExXR25Tg/exec";
+window.CES_BACKEND_URL = window.CES_BACKEND_URL || "https://script.google.com/macros/s/AKfycbzSuRu1L7C-VJTvYmZVI6UH5Ty5Tp_tnINJccXeIGqd6BLxwBSIdd3uR_BBPs2L0wsk/exec";
 // Simulation parameters; must match backend Config.gs.
 var CES_GAME_CONFIG = {
   "siteIds": [
