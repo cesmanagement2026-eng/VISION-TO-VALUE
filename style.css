@@ -132,3 +132,22 @@ header{padding:14px clamp(12px,2vw,32px);gap:12px;border-bottom:2px solid var(--
 #play .workforcePanel .stafflist .staff small{line-height:1.35;position:static}
 #play .regionalPanel .mapQuick small{display:block}
 #play .payback{color:#086b53;font-weight:650}
+
+/* HQ-only: three columns on desktop, balanced map / operations. */
+#play .gameWorkspace{grid-template-columns:minmax(330px,1.28fr) minmax(0,2.05fr) minmax(265px,1fr);gap:10px;align-items:stretch}
+#play .workforcePanel .stafflist{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-content:start}
+#play .workforcePanel .stafflist .staff{padding:7px;min-width:0;overflow-wrap:anywhere;font-size:11px}
+#play .workforcePanel .stafflist .staff .row{gap:3px;flex-wrap:wrap}
+#play .workforcePanel .stafflist .staff small{font-size:10px}
+#play .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+#play .regionalPanel .map{min-width:620px}
+#play .regionalPanel .mapPin{width:19.5%;min-height:45px;background:#fff}
+#play .regionalPanel .mapPin.eligible{background:#e4f7ee}
+#play .regionalPanel .mapPin.currentSite{background:#ffe8eb}
+#play .regionalPanel .zoneLegend{padding:8px;border:1px solid #d2e1ef;border-radius:8px;background:#f5f9fc}
+#play .tradeoff{display:block;color:#975c1c;margin:5px 0;line-height:1.4}
+#play .hero,#play .hero small,#play .hero h1,#play .hero p{color:#fff}
+@media(min-width:1500px){#play .gameWorkspace{grid-template-columns:minmax(400px,1.3fr) minmax(0,2.2fr) minmax(310px,1fr)}}
+@media(max-width:1099px){#play .gameWorkspace{grid-template-columns:minmax(250px,1fr) minmax(0,1.8fr)}#play .workforcePanel .stafflist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:799px){#play .gameWorkspace{grid-template-columns:minmax(0,1fr)}#play .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#play .workforcePanel .stafflist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){#play .workforcePanel .stafflist{grid-template-columns:repeat(2,minmax(0,1fr))}}
