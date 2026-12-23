@@ -182,3 +182,44 @@ header{padding:14px clamp(12px,2vw,32px);gap:12px;border-bottom:2px solid var(--
 .investorFunds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.investorFunds article,.investorResult{padding:16px;border:1px solid #dbe5ee;border-radius:14px;background:#f8fafc}.investorFunds h3{font-size:1.4rem;margin:8px 0}.investorFunds small,.investorFunds b{display:block;margin-top:6px}.fundMeter{height:7px;border-radius:10px;background:#e2e8f0;overflow:hidden}.fundMeter i{display:block;background:#17558c;height:100%}.investorOverview{margin:20px 0;display:grid;gap:10px}.investorResult{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr) minmax(120px,1fr);align-items:center;gap:12px}.investorResult h4{margin:5px 0}.investorResult small,.investorResult b{display:block}.investorResult b{font-size:1.15rem}.decisionTally{display:flex;flex-wrap:wrap;gap:6px}.decisionTally span{font-size:.76rem;font-weight:700;padding:4px 8px;border-radius:6px}.decisionTally .go{background:#e0f3e8;color:#08764a}.decisionTally .revise{background:#fff1ca;color:#8b5d03}.decisionTally .nogo{background:#fbe5e7;color:#b32e44}.draftScore{padding:12px;background:#eef5fa;border-radius:8px;color:#17558c;font-weight:600}.facComment{margin:14px 0}.memoryHeading{padding:24px 0 10px}.memoryHeading p{color:#50647a}.memoryPrint .memoryGrid>section{border-radius:14px;padding:20px;background:#f8fafc;border:1px solid #dbe5ee;border-top:3px solid #17558c;overflow-wrap:anywhere}.memoryPrint .memoryGrid h3{font-size:1.05rem;color:#17558c}.memoryPrint .thankCard{background:linear-gradient(120deg,#091b32,#17558c);color:#fff;border-bottom:4px solid #d2b271;padding:clamp(24px,4vw,52px);border-radius:16px}.memoryPrint .thankCard h1,.memoryPrint .thankCard h2,.memoryPrint .thankCard p{color:white}.processDockGrid>.ptPanel{margin:0;background:#f8fafc;border:1px solid #dbe5ee;grid-column:auto;align-self:stretch;padding:14px}.processDockGrid>.ptPanel h3{font-size:1rem}.skillAllocation{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}.skillAllocation small{padding:3px 5px;background:#eef4f8;border-radius:5px;color:#17558c;font-weight:600}.investorForm .decision input:checked+span{outline:2px solid currentColor;outline-offset:2px}.investorForm .decisionChoices{flex-wrap:wrap}@media(max-width:700px){.investorFunds{grid-template-columns:1fr}.investorResult{grid-template-columns:1fr 1fr}.investorResult>div:first-child{grid-column:1/-1}.memoryPrint .memoryGrid{grid-template-columns:1fr}.processDockGrid>.ptPanel{grid-column:1/-1}}@media print{.investorResult,.memoryGrid>section{break-inside:avoid}.investorFunds{break-inside:avoid}}
 
 #play .processDockGrid>.ptPanel{margin:0;background:#f8fafc;border:1px solid #dbe5ee;align-self:stretch}#play .processDockGrid>.ptPanel strong{color:#17558c}
+
+/* Regional Command · map-first workspace */
+#play .gameWorkspace,#play .gameWorkspace.mapExpanded{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:16px;position:relative;overflow:visible}
+#play .gameWorkspace>.regionalPanel,#play .gameWorkspace.mapExpanded>.regionalPanel{grid-column:1;grid-row:1;position:sticky;top:var(--map-top,140px);min-width:0;max-height:calc(100dvh - var(--map-top,140px) - 64px);overflow:auto;align-self:start;padding:12px;contain:none;scrollbar-width:thin}
+#play .gameRight{min-width:0;display:flex;flex-direction:column;gap:12px;grid-column:2;grid-row:1}
+#play .gameRight>*{margin-top:0!important;min-width:0}
+#play .gameRightPair{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+#play .gameRightPair>.panel{min-width:0;max-height:none;overflow:visible;contain:none}
+#play .gameRight .stafflist{max-height:430px;grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;gap:8px}
+#play .gameRight .stafflist .staff{min-width:0;overflow-wrap:anywhere;font-size:12px;padding:10px}
+#play .gameRight .stafflist .staff .row{flex-wrap:wrap}
+#play .gameRight .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#play .gameRight .hero{padding:16px;min-height:0;flex-wrap:wrap}
+#play .gameRight .hero h1{font-size:clamp(19px,1.7vw,28px)}
+#play .gameRight .hero .row{flex-wrap:wrap}
+#play .gameRight .daybar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#play .gameRight .day{min-width:0;padding:7px;font-size:10px}
+#play .gameRight .row.between{flex-wrap:wrap}
+#play .gameRight .investmentPair{display:flex;flex-direction:column;gap:12px}
+#play .gameRight .investmentPair>.panel{margin:0}
+#play .gameRight .processDockGrid,#play .gameRight .investmentPair .grid.g3{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#play .gameRight .processDockGrid>.ptPanel{grid-column:auto;background:#f8fafc;border:1px solid #dbe5ee;margin:0;padding:12px;display:flex;flex-direction:column;gap:6px}
+#play .regionalPanel .mapViewport{overflow:visible;max-width:none;margin:0 auto}
+#play .regionalPanel .map{width:100%;min-width:0!important;max-width:none}
+#play .regionalPanel .mapPin{width:20%;min-height:0;padding:5px;line-height:1.18}
+#play .regionalPanel .mapPin b,#play .regionalPanel .mapPin span{font-size:clamp(8px,.72vw,12px);overflow-wrap:anywhere;white-space:normal}
+#play .regionalPanel .mapPin .arrivalFlag{display:block;font-weight:700;color:#b72d47;font-size:clamp(8px,.67vw,10px)}
+#play .regionalPanel .mapStatus button{display:none}
+#play .regionalPanel .mapQuick{gap:4px;margin:5px 0}
+#play .regionalPanel .mapQuick>div{padding:6px}
+#play .regionalPanel .legend{font-size:10px;gap:5px;margin-top:4px}
+#play .regionalPanel .quickInvest{margin:5px 0}
+#play .mapExtras{display:grid;gap:8px}
+.tomorrowNote{display:grid;gap:7px;margin:8px 0}.tomorrowNote>div{padding:8px;background:#f1f7fb;border:1px solid #d5e4ef;border-radius:7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tomorrowNote small{flex-basis:100%;color:#a52d47}.nextCoveragePanel{margin-top:10px;padding:12px;background:#f8fafc}
+#play .gameRight .tablewrap{overflow:auto;max-width:100%}
+@media(min-width:1800px){#play .gameRightPair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:850px){#play .gameWorkspace,#play .gameWorkspace.mapExpanded{grid-template-columns:minmax(0,1fr)}#play .gameWorkspace>.regionalPanel,#play .gameWorkspace.mapExpanded>.regionalPanel{position:relative;top:auto;max-height:none;grid-column:1;grid-row:1;overflow:visible}#play .gameRight{grid-column:1;grid-row:2}#play .regionalPanel .mapPin b,#play .regionalPanel .mapPin span{font-size:9px}#play .regionalPanel .mapPin{width:21%}}
+@media(max-width:480px){#play .gameRight .processDockGrid,#play .gameRight .investmentPair .grid.g3{grid-template-columns:1fr}#play .regionalPanel .mapPin b,#play .regionalPanel .mapPin span{font-size:7px}#play .regionalPanel .mapPin{padding:2px}#play .regionalPanel .mapPin .arrivalFlag{font-size:7px}#play .regionalPanel .mapQuick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(min-width:851px){#play .regionalPanel>.muted{display:none}#play .regionalPanel .map{height:clamp(320px,calc(100dvh - var(--map-top,140px) - 230px),680px);min-height:calc(var(--pin-count,5)*56px + 24px)}#play .regionalPanel .map svg{width:100%;height:100%;aspect-ratio:auto!important}#play .regionalPanel .mapStatus{margin:5px 0;padding:6px;font-size:11px}#play .regionalPanel .legend{line-height:1.25}#play .gameRight>.mapQuick{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:851px){#play .regionalPanel .map{height:clamp(300px,calc(100dvh - var(--map-top,140px) - 245px),680px)!important;min-height:calc(var(--pin-count,5)*56px + 24px)!important;aspect-ratio:auto!important}}
