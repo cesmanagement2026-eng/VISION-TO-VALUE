@@ -280,3 +280,42 @@ header{padding:14px clamp(12px,2vw,32px);gap:12px;border-bottom:2px solid var(--
 #play .gameFreeze>.metrics .kpi{padding:6px 8px}#play .gameFreeze>.metrics .kpi strong{font-size:clamp(14px,1.15vw,19px)}#play .gameFreeze>.simpleGuide{padding:5px 10px}#play .gameFreeze>.simpleGuide details summary{font-size:11px}#play .gameFreeze .day{padding:5px 7px}#play .gameWorkspace>.regionalPanel,#play .gameWorkspace.mapExpanded>.regionalPanel{max-height:none}#play .regionalPanel .map{width:100%!important;max-width:none!important;margin:0!important}}
 @media(min-width:1100px) and (min-height:760px){#play .gameWorkspace>.regionalPanel,#play .gameWorkspace.mapExpanded>.regionalPanel{max-height:calc(100dvh - var(--map-top,340px) - 62px);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}}
 @media(max-width:1099px){#play .gameFreeze>.hero .freezeMembers{max-width:100%}}
+
+/* Compact command workspace: page scroll only, map stays in view, no frozen KPI header. */
+#play .gameFreeze{position:relative!important;top:auto!important;z-index:auto;background:transparent;padding:0 0 8px}
+#play .gameFreeze>.metrics{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#play .gameFreeze>.metrics .kpi{padding:10px 12px}
+#play .gameFreeze>.metrics .kpi small:last-child{display:block!important;line-height:1.35}
+#play .gameFreeze>.simpleGuide{padding:9px 12px}
+#play .gameWorkspace,#play .gameWorkspace.mapExpanded{gap:12px;align-items:start}
+#play .gameWorkspace>.regionalPanel,#play .gameWorkspace.mapExpanded>.regionalPanel{max-height:none!important;height:auto!important;overflow:visible!important;overscroll-behavior:auto;scrollbar-width:auto}
+#play .regionalPanel .mapViewport{overflow:visible!important;max-height:none!important;min-width:0;width:100%;display:flex;justify-content:center}
+#play .regionalPanel .map{overflow:hidden!important;min-height:0!important;min-width:0!important;height:auto!important;max-width:100%!important;aspect-ratio:900 / var(--map-h)!important}
+#play .regionalPanel .map svg{height:100%;width:100%;display:block;min-height:0!important}
+#play .regionalPanel .mapPin{padding:4px;line-height:1.12}
+#play .regionalPanel .mapPin b,#play .regionalPanel .mapPin span{font-size:clamp(8px,.68vw,12px)}
+#play .regionalPanel .mapStatus{margin:4px 0;padding:5px 8px;font-size:11px}
+#play .regionalPanel .legend{font-size:10px;gap:4px 8px;margin:3px 0;line-height:1.3;padding:3px 5px}
+#play .regionalPanel .zoneLegend{margin-top:6px}
+#play .siteWorkCombined{border:1px solid #dbe5ed;background:#f7fafc;border-radius:10px;padding:8px;display:grid;gap:6px}
+#play .siteWorkCombined .orders{max-height:none;overflow:visible}
+#play .siteWorkCombined .order{background:white;margin:0 0 5px;padding:7px;border-radius:7px}
+#play .siteStaffDetails{border-top:1px solid #dbe5ed;padding-top:8px}
+#play .siteStaffDetails summary{font-weight:600;color:#17558c;cursor:pointer;padding:5px 0}
+#play .gameRightPair{align-items:start;gap:10px}
+#play .gameRight .stafflist{max-height:420px}
+#play .gameRight .stafflist .staff{padding:9px;line-height:1.35}
+#play .gameRightPair>.panel{padding:12px}
+#play .planningToolbar{position:relative!important;top:auto!important}
+.outcomeChoice.threeTabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.outcomeChoice.threeTabs button:disabled{opacity:.48;cursor:not-allowed}
+.outcomeChoice.threeTabs button.primary,.outcomeChoice.threeTabs button.primary small{color:white}
+.facMaintenance{border:1px solid #e5c9cb;border-radius:12px;background:#fff8f7;padding:16px;margin-top:16px}
+.facMaintenance .row{flex-wrap:wrap;gap:8px}
+.facMaintenance h3{margin:4px 0}.facMaintenance p{margin:5px 0 12px}
+@media(min-width:1100px){#app:has(#play)>.wrap{width:94%;max-width:1900px;margin-inline:auto;padding-inline:0}#play .gameWorkspace,#play .gameWorkspace.mapExpanded{grid-template-columns:minmax(0,1.13fr) minmax(0,1fr)}#play .gameWorkspace>.regionalPanel,#play .gameWorkspace.mapExpanded>.regionalPanel{position:sticky!important;top:var(--map-top,80px)!important}#play .regionalPanel .map{width:min(100%,calc(max(290px,100dvh - var(--map-top,80px) - 194px) * var(--map-ratio,1.2)))!important;margin-inline:auto!important}#play .regionalPanel>.muted{display:none}#play .gameRightPair{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px) and (max-width:1399px){#play .gameWorkspace,#play .gameWorkspace.mapExpanded{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}#play .gameRightPair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1099px){#play .gameWorkspace>.regionalPanel,#play .gameWorkspace.mapExpanded>.regionalPanel{position:relative!important;top:auto!important}#play .regionalPanel .map{width:100%!important}#play .gameFreeze>.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){#play .gameFreeze>.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#play .gameFreeze>.metrics .kpi:last-child{grid-column:1/-1}#play .gameRightPair{grid-template-columns:1fr}#play .regionalPanel .mapPin b,#play .regionalPanel .mapPin span{font-size:7px}#play .regionalPanel .mapPin{padding:2px}.outcomeChoice.threeTabs button{padding:8px;min-height:60px}.outcomeChoice.threeTabs button small{display:none}}
+#play .mapLegendDetails{background:white;border:1px solid #dbe5ed;border-radius:8px;padding:8px 12px;font-size:12px;margin:0 0 6px}#play .mapLegendDetails summary{cursor:pointer;color:#17558c;font-weight:600}#play .mapLegendDetails .legend{font-size:11px;margin:6px 0;line-height:1.45;flex-wrap:wrap}
+@media(min-width:1100px){#play .regionalPanel .map{width:min(100%,calc(max(270px,100dvh - var(--map-top,80px) - 218px) * var(--map-ratio,1.2)))!important}}
